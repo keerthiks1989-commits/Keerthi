@@ -1,0 +1,27 @@
+New Accounts Detail Row Flag =
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _CurrentMonthKey =
+    YEAR(_AxisMonth) * 100
+        + MONTH(_AxisMonth)
+
+VAR _AccountStatus =
+    CALCULATE(
+        SELECTEDVALUE(
+            'vw_factaccountfundmonth'[accountstatus]
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_CurrentMonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+RETURN
+IF(
+    NOT ISBLANK(_AxisMonth)
+        && _AccountStatus = "Active",
+    1,
+    BLANK()
+)
