@@ -1,0 +1,19 @@
+Debug New Account Check =
+VAR _Month =
+    MAX('Calendar'[MonthStart])
+
+VAR _Account =
+    SELECTEDVALUE('vw_factaccountfundmonth'[accountid])
+
+VAR _FirstJoinDate =
+    CALCULATE(
+        MIN('vw_factaccountfundmonth'[fundjoindate]),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS('vw_factaccountfundmonth'),
+        'vw_factaccountfundmonth'[accountid] = _Account
+    )
+
+RETURN
+"Account: " & COALESCE(FORMAT(_Account, "0"), "Blank")
+    & " | Month: " & COALESCE(FORMAT(_Month, "MMM-yy"), "Blank")
+    & " | First Join: " & COALESCE(FORMAT(_FirstJoinDate, "dd-MMM-yyyy"), "Blank")
