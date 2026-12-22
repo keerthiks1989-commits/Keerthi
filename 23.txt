@@ -1,0 +1,29 @@
+
+Previous Month Account Status =
+VAR _CurrentMonthKey =
+    SELECTEDVALUE('vw_factaccountfundmonth'[monthkey])
+
+VAR _PreviousMonth =
+    EOMONTH(
+        DATE(
+            INT(_CurrentMonthKey / 100),
+            MOD(_CurrentMonthKey, 100),
+            1
+        ),
+        -1
+    )
+
+VAR _PreviousMonthKey =
+    YEAR(_PreviousMonth) * 100
+        + MONTH(_PreviousMonth)
+
+RETURN
+CALCULATE(
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[accountstatus]
+    ),
+    REMOVEFILTERS('Calendar'),
+    REMOVEFILTERS('vw_factaccountfundmonth'[monthkey]),
+    REMOVEFILTERS('vw_factaccountfundmonth'[accountstatus]),
+    'vw_factaccountfundmonth'[monthkey] = _PreviousMonthKey
+)
