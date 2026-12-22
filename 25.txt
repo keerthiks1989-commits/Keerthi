@@ -1,0 +1,46 @@
+New Accounts Drillthrough Flag =
+VAR _Month =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _Key =
+    YEAR(_Month) * 100 + MONTH(_Month)
+
+VAR _PrevMonth =
+    EOMONTH(_Month, -1)
+
+VAR _PrevKey =
+    YEAR(_PrevMonth) * 100 + MONTH(_PrevMonth)
+
+VAR _Acc =
+    SELECTEDVALUE('vw_factaccountfundmonth'[accountid])
+
+VAR _ActiveNow =
+    CALCULATE(
+        COUNTROWS('vw_factaccountfundmonth'),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS('vw_factaccountfundmonth'[monthkey]),
+        REMOVEFILTERS('vw_factaccountfundmonth'[accountstatus]),
+        'vw_factaccountfundmonth'[monthkey] = _Key,
+        'vw_factaccountfundmonth'[accountid] = _Acc,
+        'vw_factaccountfundmonth'[accountstatus] = "Active"
+    )
+
+VAR _ExistsPrevious =
+    CALCULATE(
+        COUNTROWS('vw_factaccountfundmonth'),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS('vw_factaccountfundmonth'[monthkey]),
+        REMOVEFILTERS('vw_factaccountfundmonth'[accountstatus]),
+        'vw_factaccountfundmonth'[monthkey] = _PrevKey,
+        'vw_factaccountfundmonth'[accountid] = _Acc
+    )
+
+RETURN
+IF(
+    NOT ISBLANK(_Acc)
+        && NOT ISBLANK(_Month)
+        && _ActiveNow > 0
+        && _ExistsPrevious = 0,
+    1,
+    BLANK()
+)
