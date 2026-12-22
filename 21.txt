@@ -1,0 +1,39 @@
+
+New Accounts - Rolling 6 Months =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _SixMonthStart =
+    EDATE(_EndMonth, -5)
+
+VAR _EndDate =
+    EOMONTH(_EndMonth, 0)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    CALCULATE(
+        DISTINCTCOUNT(
+            'vw_factaccountfundmonth'[accountid]
+        ),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        REMOVEFILTERS(
+            'vw_factaccountfundmonth'[accountstatus]
+        ),
+        FILTER(
+            ALL(
+                'vw_factaccountfundmonth'[fundjoindate]
+            ),
+            'vw_factaccountfundmonth'[fundjoindate]
+                >= _SixMonthStart
+                &&
+            'vw_factaccountfundmonth'[fundjoindate]
+                <= _EndDate
+        )
+    )
+)
