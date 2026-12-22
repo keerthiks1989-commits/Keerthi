@@ -1,0 +1,28 @@
+
+New Accounts Detail Row Flag =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _OpeningDate =
+    CALCULATE(
+        MIN('vw_factaccountfundmonth'[fundjoindate]),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS('vw_factaccountfundmonth'[monthkey]),
+        REMOVEFILTERS('vw_factaccountfundmonth'[accountstatus])
+    )
+
+VAR _SixMonthStart =
+    EDATE(_EndMonth, -5)
+
+VAR _EndDate =
+    EOMONTH(_EndMonth, 0)
+
+RETURN
+IF(
+    NOT ISBLANK(_EndMonth)
+        && NOT ISBLANK(_OpeningDate)
+        && _OpeningDate >= _SixMonthStart
+        && _OpeningDate <= _EndDate,
+    1,
+    BLANK()
+)
