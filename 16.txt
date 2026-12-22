@@ -1,0 +1,64 @@
+New Accounts Detail Row Flag =
+VAR _AccountID =
+    SELECTEDVALUE('vw_factaccountfundmonth'[accountid])
+
+VAR _MonthKey =
+    SELECTEDVALUE('vw_factaccountfundmonth'[monthkey])
+
+VAR _PreviousMonthKey =
+    YEAR(
+        EOMONTH(
+            DATE(
+                INT(_MonthKey / 100),
+                MOD(_MonthKey, 100),
+                1
+            ),
+            -1
+        )
+    ) * 100
+    +
+    MONTH(
+        EOMONTH(
+            DATE(
+                INT(_MonthKey / 100),
+                MOD(_MonthKey, 100),
+                1
+            ),
+            -1
+        )
+    )
+
+VAR _CurrentActiveRows =
+    CALCULATE(
+        COUNTROWS('vw_factaccountfundmonth'),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS('vw_factaccountfundmonth'[accountstatus]),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[accountid] = _AccountID,
+        'vw_factaccountfundmonth'[accountstatus] = "Active"
+    )
+
+VAR _PreviousRows =
+    CALCULATE(
+        COUNTROWS('vw_factaccountfundmonth'),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS('vw_factaccountfundmonth'[accountstatus]),
+        TREATAS(
+            {_PreviousMonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        ),
+        'vw_factaccountfundmonth'[accountid] = _AccountID
+    )
+
+RETURN
+IF(
+    NOT ISBLANK(_AccountID)
+        && NOT ISBLANK(_MonthKey)
+        && _CurrentActiveRows > 0
+        && _PreviousRows = 0,
+    1,
+    BLANK()
+)
