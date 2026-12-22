@@ -1,0 +1,45 @@
+
+New Accounts - Monthly Trend (Account Movement) =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _AxisMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _NextMonth =
+    EDATE(_AxisMonth, 1)
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || ISBLANK(_AxisMonth)
+        || [Month Selection Valid] <> 1
+        || _AxisMonth < EDATE(_EndMonth, -11)
+        || _AxisMonth > _EndMonth,
+    BLANK(),
+    COALESCE(
+        CALCULATE(
+            DISTINCTCOUNT(
+                'vw_factaccountfundmonth'[accountid]
+            ),
+            REMOVEFILTERS('Calendar'),
+            REMOVEFILTERS(
+                'vw_factaccountfundmonth'[monthkey]
+            ),
+            REMOVEFILTERS(
+                'vw_factaccountfundmonth'[accountstatus]
+            ),
+            FILTER(
+                ALL(
+                    'vw_factaccountfundmonth'[fundjoindate]
+                ),
+                'vw_factaccountfundmonth'[fundjoindate]
+                    >= _AxisMonth
+                    &&
+                'vw_factaccountfundmonth'[fundjoindate]
+                    < _NextMonth
+            )
+        ),
+        0
+    )
+)
