@@ -1,0 +1,16 @@
+Exited Accounts Drillthrough Flag =
+VAR _CurrentStatus =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[accountstatus]
+    )
+
+VAR _PreviousStatus =
+    [Previous Month Account Status]
+
+RETURN
+IF(
+    _CurrentStatus = "Exited"
+        && _PreviousStatus = "Active",
+    1,
+    BLANK()
+)
