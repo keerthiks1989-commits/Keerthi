@@ -1,0 +1,27 @@
+New Accounts Drillthrough Flag =
+VAR _Month =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _MonthKey =
+    YEAR(_Month) * 100 + MONTH(_Month)
+
+VAR _Fund =
+    SELECTEDVALUE('vw_factaccountfundmonth'[fundid])
+
+VAR _JoinedCount =
+    CALCULATE(
+        MAX('vw_factaccountfundmonth'[fund_joined_accounts_month]),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS('vw_factaccountfundmonth'[monthkey]),
+        'vw_factaccountfundmonth'[monthkey] = _MonthKey,
+        'vw_factaccountfundmonth'[fundid] = _Fund
+    )
+
+RETURN
+IF(
+    NOT ISBLANK(_Month)
+        && NOT ISBLANK(_Fund)
+        && _JoinedCount > 0,
+    1,
+    BLANK()
+)
