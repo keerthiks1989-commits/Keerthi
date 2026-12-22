@@ -1,0 +1,44 @@
+New Accounts Detail Row Flag =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _StartMonth =
+    EDATE(_EndMonth, -5)
+
+VAR _EndDate =
+    EOMONTH(_EndMonth, 0)
+
+VAR _AccountID =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[accountid]
+    )
+
+VAR _RowMonthKey =
+    SELECTEDVALUE(
+        'vw_factaccountfundmonth'[monthkey]
+    )
+
+VAR _EndMonthKey =
+    YEAR(_EndMonth) * 100
+        + MONTH(_EndMonth)
+
+VAR _AccountOpenDate =
+    CALCULATE(
+        MIN('vw_factaccountfundmonth'[fundjoindate]),
+        REMOVEFILTERS('vw_factaccountfundmonth'),
+        TREATAS(
+            {_AccountID},
+            'vw_factaccountfundmonth'[accountid]
+        )
+    )
+
+RETURN
+IF(
+    NOT ISBLANK(_EndMonth)
+        && NOT ISBLANK(_AccountID)
+        && _RowMonthKey = _EndMonthKey
+        && _AccountOpenDate >= _StartMonth
+        && _AccountOpenDate <= _EndDate,
+    1,
+    BLANK()
+)
