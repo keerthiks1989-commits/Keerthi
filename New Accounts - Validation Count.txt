@@ -1,0 +1,24 @@
+New Accounts - Validation Count =
+VAR _EndMonth =
+    [Selected End Month]
+
+VAR _StartDate =
+    EDATE(_EndMonth, -5)
+
+VAR _EndDate =
+    EOMONTH(_EndMonth, 0)
+
+RETURN
+CALCULATE(
+    DISTINCTCOUNT(
+        'vw_factaccountfundmonth'[accountid]
+    ),
+    REMOVEFILTERS('Calendar'),
+    REMOVEFILTERS('vw_factaccountfundmonth'[monthkey]),
+    REMOVEFILTERS('vw_factaccountfundmonth'[accountstatus]),
+    FILTER(
+        ALL('vw_factaccountfundmonth'[fundjoindate]),
+        'vw_factaccountfundmonth'[fundjoindate] >= _StartDate
+            && 'vw_factaccountfundmonth'[fundjoindate] <= _EndDate
+    )
+)
