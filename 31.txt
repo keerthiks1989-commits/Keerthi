@@ -1,0 +1,91 @@
+NPS Score - End (Standard) =
+VAR _EndMonth = [Selected End Month]
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100 + MONTH(_EndMonth)
+
+VAR _Responses =
+    CALCULATETABLE(
+        FILTER(
+            'vw_factaccountfundmonth',
+            NOT ISBLANK('vw_factaccountfundmonth'[nps_score])
+                && 'vw_factaccountfundmonth'[nps_score] >= 0
+                && 'vw_factaccountfundmonth'[nps_score] <= 10
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _Total =
+    COUNTROWS(_Responses)
+
+VAR _Promoters =
+    COUNTROWS(
+        FILTER(_Responses, 'vw_factaccountfundmonth'[nps_score] >= 9)
+    )
+
+VAR _Detractors =
+    COUNTROWS(
+        FILTER(_Responses, 'vw_factaccountfundmonth'[nps_score] <= 6)
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth) || [Month Selection Valid] <> 1,
+    BLANK(),
+    DIVIDE(_Promoters - _Detractors, _Total) * 100
+)
+
+
+--------------------------------------------------------------------------------------
+
+NPS Score - End =
+VAR _EndMonth = [Selected End Month]
+
+VAR _MonthKey =
+    YEAR(_EndMonth) * 100 + MONTH(_EndMonth)
+
+VAR _Responses =
+    CALCULATETABLE(
+        SUMMARIZE(
+            FILTER(
+                'vw_factaccountfundmonth',
+                NOT ISBLANK('vw_factaccountfundmonth'[nps_score])
+                    && 'vw_factaccountfundmonth'[nps_score] >= 0
+                    && 'vw_factaccountfundmonth'[nps_score] <= 10
+            ),
+            'vw_factaccountfundmonth'[accountid],
+            "Score", MAX('vw_factaccountfundmonth'[nps_score])
+        ),
+        REMOVEFILTERS('Calendar'),
+        TREATAS(
+            {_MonthKey},
+            'vw_factaccountfundmonth'[monthkey]
+        )
+    )
+
+VAR _TotalResponses =
+    COUNTROWS(_Responses)
+
+VAR _Promoters =
+    COUNTROWS(
+        FILTER(_Responses, [Score] >= 9)
+    )
+
+VAR _Detractors =
+    COUNTROWS(
+        FILTER(_Responses, [Score] <= 6)
+    )
+
+RETURN
+IF(
+    ISBLANK(_EndMonth)
+        || [Month Selection Valid] <> 1,
+    BLANK(),
+    DIVIDE(
+        _Promoters - _Detractors,
+        _TotalResponses
+    ) * 100
+)
