@@ -1,0 +1,25 @@
+New Accounts Detail Row Flag =
+VAR _ClickedMonth =
+    SELECTEDVALUE('Calendar'[MonthStart])
+
+VAR _NextMonth =
+    EDATE(_ClickedMonth, 1)
+
+VAR _FirstJoinDate =
+    CALCULATE(
+        MIN('vw_factaccountfundmonth'[fundjoindate]),
+        REMOVEFILTERS('Calendar'),
+        REMOVEFILTERS('vw_factaccountfundmonth'[monthkey]),
+        REMOVEFILTERS('vw_factaccountfundmonth'[accountstatus]),
+        REMOVEFILTERS('vw_factaccountfundmonth'[fundid])
+    )
+
+RETURN
+IF(
+    NOT ISBLANK(_ClickedMonth)
+        && NOT ISBLANK(_FirstJoinDate)
+        && _FirstJoinDate >= _ClickedMonth
+        && _FirstJoinDate < _NextMonth,
+    1,
+    BLANK()
+)
